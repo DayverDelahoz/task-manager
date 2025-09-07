@@ -1,0 +1,36 @@
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: task-manager-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    networks:
+      - task-manager-network
+    # Espera explícita antes de considerarlo "listo"
+    command: --bind_ip_all
+
+  app:
+    build: .
+    container_name: task-manager-app
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - MONGODB_HOST=mongodb
+      - MONGODB_PORT=27017
+      - MONGODB_DATABASE=task_manager
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mongodb
+    networks:
+      - task-manager-network
+    # Restart automático si falla la primera vez
+    restart: on-failure
+
+volumes:
+  mongo-data:
+
+networks:
+  task-manager-network:
+    driver: bridge
